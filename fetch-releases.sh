@@ -22,7 +22,8 @@ while read -r repo; do
         # amd64v3 stays out: to apt it is the same package as the amd64 one
         gh release download "${tag}" --repo "${repo}" --dir "${dir}" --pattern SHA256SUMS \
             --pattern '*_all.deb' --pattern '*_amd64.deb' --pattern '*_arm64.deb'
-        (cd "${dir}" && sha256sum --check --quiet --strict --ignore-missing SHA256SUMS)
+        # GitHub publishes "~" as ".", and SHA256SUMS may have the name before that
+        (cd "${dir}" && sed 's/~/./g' SHA256SUMS | sha256sum --check --quiet --strict --ignore-missing)
         echo "${repo} ${tag}: $(find "${dir}" -name '*.deb' | wc -l) packages"
     done
 done < <(grep -v '^#' "${here}/repositories.list")
