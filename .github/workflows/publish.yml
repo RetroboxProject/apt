@@ -1,0 +1,91 @@
+name: publish
+
+# Publishes the releases of repositories.list as an apt repository on GitHub
+# Pages. Nothing is kept here: each run makes it again from the releases, and
+# what is published only changes when all of it installs.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [release]
+  schedule:
+    - cron: '23 4 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.build.outputs.images }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq apt-utils distro-info-data
+
+      - name: Tests
+        run: tests/build-repo-test.sh
+
+      - name: Download the releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./fetch-releases.sh debs
+
+      - name: Make the repository
+        id: build
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          gpg --batch --import <<< "${APT_SIGNING_KEY}"
+          images="$(./build-repo.sh debs retrobox.asc site)"
+          echo "images=${images}" | tee -a "${GITHUB_OUTPUT}"
+          du -sh site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  install:
+    needs: build
+    name: install (${{ matrix.image }}, ${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
+    # testing changes every day: it does not stop the others
+    continue-on-error: ${{ matrix.image == 'debian:testing' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.build.outputs.images) }}
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+
+      - name: Install everything
+        run: |
+          mkdir site
+          tar -xf artifact.tar -C site
+          tests/install.sh site
+
+  deploy:
+    needs: install
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
