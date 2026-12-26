@@ -18,7 +18,7 @@ for site; do
 done
 apt-get update --error-on=any
 # Debian 12 has no labwc
-missing="$(apt-cache show labwc > /dev/null 2>&1 || echo retrobox-session-labwc)"
+missing="$([[ -n "$(apt-cache madison labwc)" ]] || echo retrobox-session-labwc)"
 mapfile -t packages < <(awk '/^Package:/ { print $2 }' "${indexes[@]}" | sort -u | grep -vxF "${missing}")
 apt-get install --yes --no-install-recommends "${packages[@]}"
 dpkg-query --show "${packages[@]}"
