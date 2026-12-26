@@ -81,6 +81,16 @@ with the ones of the system.
 
 ## New versions of Retrobox
 
-`./release.sh` publishes a new version of each project that has changed since its
-last release (`./release.sh --minor` for the middle number, and names of
-repositories for those only). It asks before it does anything.
+`release.sh` makes the releases of all of the projects at once, waits for them and
+publishes these repositories. It shows the versions and asks before it does anything.
+
+| | |
+|---|---|
+| `./release.sh minor` | the next x.Y of every project |
+| `./release.sh major` | the next stable one, X.0 |
+| `./release.sh refresh` | the same versions, for the distributions that came out after them |
+| `--tarball`, with any of them | also the tarball of all of Retrobox (`vX.Y-tarball`, in retrobox-core), for the distributions without packages; it is not in these repositories |
+| `./release.sh local [PROJECT...]` | the packages of the checkouts, for this computer |
+
+The checkouts are in the folder that the top of the script says, with the names of
+their repositories.

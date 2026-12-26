@@ -5,7 +5,8 @@
 #   fetch-releases.sh prereleases DEST_DIR   their last pre-release, if they have one
 #
 # Three releases, not only the newest: a distribution that a release no longer
-# builds for keeps its last packages for a while.
+# builds for keeps its last packages for a while. The ones of the tarball of all of
+# Retrobox (vX.Y-tarball) have no packages, and do not count.
 # The gh CLI does the downloads (GH_TOKEN).
 set -euo pipefail
 
@@ -13,7 +14,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 kind="${1:-}"
 dest="${2:?usage: fetch-releases.sh releases|prereleases DEST_DIR}"
 case "${kind}" in
-    releases) wanted='map(select(.isPrerelease | not))[:3]' ;;
+    releases) wanted='map(select(.isPrerelease or (.tagName | endswith("-tarball")) | not))[:3]' ;;
     prereleases) wanted='map(select(.isPrerelease))[:1]' ;;
     *) echo "fetch-releases: unknown kind: ${kind}" >&2; exit 2 ;;
 esac
