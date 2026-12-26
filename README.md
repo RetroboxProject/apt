@@ -63,8 +63,8 @@ hand, once a day, and on every push here.
 
 No distribution is written in this repository. The end of the version of a
 package says which one it was built for (`0.3-1deb13`, `0.3-1ubuntu24.04`,
-`0.3-1.fc43`), and each one found gets its place. Packages without it (all but
-retrostation and retrobox-mangohud) go to all of them.
+`0.3-1.fc45`), and each one that retrostation is built for gets its place.
+Packages without it (all but retrostation and retrobox-mangohud) go to all of them.
 
 So a distribution is added and retired by the release of the packages that are
 built for each one:

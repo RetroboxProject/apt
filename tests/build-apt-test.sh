@@ -45,23 +45,24 @@ check() {
 }
 
 package core 0.1 all
-package front 0.1-1deb12 amd64
-package front 0.1-1deb13 amd64
-package front 0.1-1debforky amd64
-package front 0.1-1ubuntu24.04 amd64
+package retrostation 0.1-1deb12 amd64
+package retrostation 0.1-1deb13 amd64
+package retrostation 0.1-1debforky amd64
+package retrostation 0.1-1ubuntu24.04 amd64
 package hud 0.8-1.20260101.000000~deb13 amd64
-check 'one image per distribution, without Debian 12' '["debian:testing","debian:trixie","ubuntu:noble"]' "$(build)"
-check 'its own build for Debian' 0.1-1deb13 "$(candidate trixie front)"
-check 'its own build for testing' 0.1-1debforky "$(candidate forky front)"
-check 'its own build for Ubuntu' 0.1-1ubuntu24.04 "$(candidate noble front)"
+package hud 0.8-1.20260101.000000~ubuntu22.04 amd64
+check 'one image per distribution of retrostation, without Debian 12' '["debian:testing","debian:trixie","ubuntu:noble"]' "$(build)"
+check 'its own build for Debian' 0.1-1deb13 "$(candidate trixie retrostation)"
+check 'its own build for testing' 0.1-1debforky "$(candidate forky retrostation)"
+check 'its own build for Ubuntu' 0.1-1ubuntu24.04 "$(candidate noble retrostation)"
 check 'a mark after ~' 0.8-1.20260101.000000~deb13 "$(candidate trixie hud)"
 check 'a package for all' 0.1 "$(candidate noble core)"
 
 # testing becomes Debian 14, and a new Ubuntu LTS is out
-package front 0.2-1deb14 amd64
-package front 0.2-1ubuntu26.04 amd64
+package retrostation 0.2-1deb14 amd64
+package retrostation 0.2-1ubuntu26.04 amd64
 check 'the new distributions, by themselves' \
     '["debian:forky","debian:testing","debian:trixie","ubuntu:noble","ubuntu:resolute"]' "$(build)"
-check 'testing goes on as stable, in the same suite' 0.2-1deb14 "$(candidate forky front)"
-check 'the new LTS' 0.2-1ubuntu26.04 "$(candidate resolute front)"
-check 'the one that is not built any more keeps its last package' 0.1-1ubuntu24.04 "$(candidate noble front)"
+check 'testing goes on as stable, in the same suite' 0.2-1deb14 "$(candidate forky retrostation)"
+check 'the new LTS' 0.2-1ubuntu26.04 "$(candidate resolute retrostation)"
+check 'the one that is not built any more keeps its last package' 0.1-1ubuntu24.04 "$(candidate noble retrostation)"

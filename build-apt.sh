@@ -7,8 +7,9 @@
 #
 # The distributions are not written anywhere: the end of the version of a
 # package tells which one it was built for (0.2-1deb13 -> trixie,
-# 0.2-1ubuntu24.04 -> noble, 0.2-1debforky -> forky), and each one found gets a
-# suite. A package without that mark goes to all the suites.
+# 0.2-1ubuntu24.04 -> noble, 0.2-1debforky -> forky), and each one that
+# retrostation is built for gets a suite: the others only have what is left of an
+# old release. A package without that mark goes to all the suites.
 #
 # Prints the container images of the suites, as JSON, for the install test.
 set -euo pipefail
@@ -28,12 +29,15 @@ while IFS= read -r -d '' deb; do
         [[ -n "${suite}" ]] || { echo "build-apt: ${deb}: unknown release" >&2; exit 1; }
         # Debian 12 has no labwc, so the console session does not install there
         [[ "${suite}" != bookworm ]] || continue
-        # a name instead of a number: it was testing when it was built
-        [[ "${release}" == "${suite}" ]] && images["${distro}:testing"]=1 || images["${distro}:${suite}"]=1
+        if [[ "${deb##*/}" == retrostation_* ]]; then
+            # a name instead of a number: it was testing when it was built
+            [[ "${release}" != "${suite}" ]] || release=testing
+            images["${distro}:${release/#[0-9]*/${suite}}"]=1
+        fi
     fi
     install -Dm644 -t "${site}/pool/${suite}" "${deb}"
 done < <(find "${debs}" -name '*.deb' -print0)
-((${#images[@]} > 0)) || { echo "build-apt: no package says its distribution" >&2; exit 1; }
+((${#images[@]} > 0)) || { echo "build-apt: there is no retrostation" >&2; exit 1; }
 
 install -m644 "${key}" "${site}/retrobox.asc"
 fingerprint="$(gpg --show-keys --with-colons "${key}" | awk -F: '/^fpr/ { print $10; exit }')"
@@ -43,6 +47,7 @@ mkdir -p pool/all
 for pool in pool/*/; do
     suite="$(basename "${pool}")"
     [[ "${suite}" != all ]] || continue
+    compgen -G "${pool}retrostation_*" > /dev/null || { rm -r "${pool}"; continue; }
     dist="dists/${suite}"
     for arch in amd64 arm64; do
         index="${dist}/main/binary-${arch}"
