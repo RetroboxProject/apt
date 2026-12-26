@@ -5,6 +5,9 @@ releases, and the pre-releases (the build of every push). For Debian (13 and
 later), Ubuntu (the two latest LTS) and Fedora (the two latest), on
 amd64 and arm64.
 
+`curl -fsSL https://retroboxproject.github.io/install.sh | bash` adds them and installs
+Retrobox. By hand:
+
 ## Debian and Ubuntu
 
 ```bash
@@ -89,7 +92,6 @@ publishes these repositories. It shows the versions and asks before it does anyt
 | `./release.sh minor` | the next x.Y of every project |
 | `./release.sh major` | the next stable one, X.0 |
 | `./release.sh refresh` | the same versions, for the distributions that came out after them |
-| `--tarball`, with any of them | also the tarball of all of Retrobox (`vX.Y-tarball`, in retrobox-core), for the distributions without packages; it is not in these repositories |
 | `./release.sh local [PROJECT...]` | the packages of the checkouts, for this computer |
 
 The checkouts are in the folder that the top of the script says, with the names of

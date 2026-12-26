@@ -1,17 +1,14 @@
 #!/usr/bin/env bash
 # The releases of all of Retrobox at once, and its packages for this computer.
 #
-#   release.sh minor [--tarball]    the next x.Y of every project (v0.11.2 -> v0.12)
-#   release.sh major [--tarball]    the next stable one, X.0 (v0.12 -> v1.0)
-#   release.sh refresh [--tarball]  no new versions: the last releases get the packages
-#                                   of the distributions that came out after them
-#   release.sh local [PROJECT...]   the packages of the checkouts of SRC, as they are, for
-#                                   this Debian, Ubuntu or Fedora (default: all of them;
-#                                   retrostation has ScreenScraper if the variable
-#                                   SCREENSCRAPER_DEV_LOGIN is set)
-#
-# --tarball: also the one of all of Retrobox, for the distributions without packages, in
-# retrobox-core's release vX.Y-tarball.
+#   release.sh minor               the next x.Y of every project (v0.11.2 -> v0.12)
+#   release.sh major               the next stable one, X.0 (v0.12 -> v1.0)
+#   release.sh refresh             no new versions: the last releases get the packages
+#                                  of the distributions that came out after them
+#   release.sh local [PROJECT...]  the packages of the checkouts of SRC, as they are, for
+#                                  this Debian, Ubuntu or Fedora (default: all of them;
+#                                  retrostation has ScreenScraper if the variable
+#                                  SCREENSCRAPER_DEV_LOGIN is set)
 #
 # What is released is what is pushed. It shows the versions and asks; then it runs the
 # workflow of each project, waits for all of them and publishes the repositories of apt and
@@ -73,7 +70,7 @@ next_version() {
 }
 
 release() {
-    local mode="$1" tarball="$2" repo last answer
+    local mode="$1" repo last answer
     local -A versions=()
     for repo in "${PROJECTS[@]}"; do
         last="$(gh release view --repo "${ORG}/${repo}" --json tagName --jq .tagName)"
@@ -84,7 +81,6 @@ release() {
         fi
     done
     printf '%-28s if something has changed\n' "${MANGOHUD}"
-    [[ -z "${tarball}" ]] || printf '%-28s %s-tarball\n' retrobox-core "${versions[retrobox-core]}"
     read -r -p "Go on? [y/N] " answer
     [[ "${answer}" == [yY] ]] || exit 0
 
@@ -98,7 +94,6 @@ release() {
     wait_runs
 
     run apt publish.yml
-    [[ -z "${tarball}" ]] || run retrobox-core tarball.yml -f version="${versions[retrobox-core]}"
     wait_runs
 }
 
@@ -181,8 +176,8 @@ mode="${1:-}"
 (($# == 0)) || shift
 case "${mode}" in
     minor | major | refresh)
-        [[ $# -eq 0 || "$*" == --tarball ]] || { usage >&2; exit 2; }
-        release "${mode}" "${1:-}"
+        [[ $# -eq 0 ]] || { usage >&2; exit 2; }
+        release "${mode}"
         ;;
     local) local_packages "$@" ;;
     -h | --help) usage ;;
