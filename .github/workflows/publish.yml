@@ -104,3 +104,25 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  # What a user does, with what has just been published: the releases, and over them the pre-releases
+  try:
+    needs: [build, deploy]
+    name: install.sh (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.build.outputs.images) }}
+    steps:
+      - name: Tools
+        run: command -v curl > /dev/null || { apt-get update -qq && apt-get install -y -qq curl ca-certificates; }
+
+      - name: Install
+        run: |
+          curl -fsSL -o install.sh https://retroboxproject.github.io/install.sh
+          bash install.sh --packages
+          bash install.sh --packages --prerelease
+          retrobox --version
+          retrobox --components

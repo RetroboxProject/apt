@@ -5,6 +5,8 @@
 #   release.sh major               the next stable one, X.0 (v0.12 -> v1.0)
 #   release.sh refresh             no new versions: the last releases get the packages
 #                                  of the distributions that came out after them
+#   release.sh publish             only the repositories of apt and dnf, with the releases
+#                                  and the pre-releases that there are now
 #   release.sh local [PROJECT...]  the packages of the checkouts of SRC, as they are, for
 #                                  this Debian, Ubuntu or Fedora (default: all of them;
 #                                  retrostation has ScreenScraper if the variable
@@ -12,7 +14,8 @@
 #
 # What is released is what is pushed. It shows the versions and asks; then it runs the
 # workflow of each project, waits for all of them and publishes the repositories of apt and
-# dnf. If one fails, repeat it (gh run rerun --failed) and go on with `release.sh refresh`.
+# dnf, which tries install.sh with them. If one fails, repeat it (gh run rerun --failed) and
+# go on with `release.sh publish`.
 # Needs gh, logged in.
 set -euo pipefail
 
@@ -56,7 +59,7 @@ wait_runs() {
         fi
     done
     RUNS=()
-    ((${#failed[@]} == 0)) || die "$(printf '%s\n' "these have failed; repeat them, and then: release.sh refresh" "${failed[@]}")"
+    ((${#failed[@]} == 0)) || die "$(printf '%s\n' "these have failed; repeat them, and then: release.sh publish" "${failed[@]}")"
 }
 
 # next_version MODE VERSION: the one that follows (refresh: the same).
@@ -93,6 +96,10 @@ release() {
     log "Waiting for them (Ctrl+C leaves them running)"
     wait_runs
 
+    publish
+}
+
+publish() {
     run apt publish.yml
     wait_runs
 }
@@ -179,6 +186,7 @@ case "${mode}" in
         [[ $# -eq 0 ]] || { usage >&2; exit 2; }
         release "${mode}"
         ;;
+    publish) publish ;;
     local) local_packages "$@" ;;
     -h | --help) usage ;;
     *) usage >&2; exit 2 ;;

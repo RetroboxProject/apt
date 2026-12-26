@@ -61,6 +61,7 @@ hand, once a day, and on every push here.
    distribution, and then updates them to the pre-releases.
 4. Only when the releases install in all of them, everything is deployed.
    Otherwise what was published stays. A pre-release that does not install only warns.
+5. Then `install.sh` of retrobox-core is tried with what has been published.
 
 ## New versions of the distributions
 
@@ -92,6 +93,7 @@ publishes these repositories. It shows the versions and asks before it does anyt
 | `./release.sh minor` | the next x.Y of every project |
 | `./release.sh major` | the next stable one, X.0 |
 | `./release.sh refresh` | the same versions, for the distributions that came out after them |
+| `./release.sh publish` | only these repositories, now |
 | `./release.sh local [PROJECT...]` | the packages of the checkouts, for this computer |
 
 The checkouts are in the folder that the top of the script says, with the names of
