@@ -13,6 +13,7 @@ sudo tee /etc/apt/sources.list.d/retrobox.sources << EOF
 Types: deb
 URIs: https://retroboxproject.github.io/apt/releases
 Suites: ${UBUNTU_CODENAME:-${VERSION_CODENAME}}
+Architectures: $(dpkg --print-architecture)
 Components: main
 Signed-By: /etc/apt/keyrings/retrobox.asc
 EOF
