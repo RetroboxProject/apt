@@ -65,8 +65,6 @@ jobs:
     name: install (${{ matrix.image }}, ${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.image }}
-    # testing changes every day: it does not stop the others
-    continue-on-error: ${{ matrix.image == 'debian:testing' }}
     strategy:
       fail-fast: false
       matrix:

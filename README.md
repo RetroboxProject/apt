@@ -2,7 +2,7 @@
 
 The Retrobox packages, as signed repositories of apt and dnf on GitHub Pages: the
 releases, and the pre-releases (the build of every push). For Debian (13 and
-later, and testing), Ubuntu (the two latest LTS) and Fedora (the two latest), on
+later), Ubuntu (the two latest LTS) and Fedora (the two latest), on
 amd64 and arm64.
 
 ## Debian and Ubuntu
@@ -66,15 +66,21 @@ package says which one it was built for (`0.3-1deb13`, `0.3-1ubuntu24.04`,
 `0.3-1.fc45`), and each one that retrostation is built for gets its place.
 Packages without it (all but retrostation and retrobox-mangohud) go to all of them.
 
-So a distribution is added and retired by the release of the packages that are
-built for each one:
+So nothing has to be done when one comes out or is retired:
 
-- **A new one is out:** publish a new version of retrostation, even with no other
-  change, and run the `build` workflow of retrobox-mangohud. Their matrices find
-  the distribution by themselves, and it appears here.
-- **Testing becomes stable:** the same. Its suite already exists with the same name.
-- **An old one is retired:** nothing to do. The matrix stops building for it, and
-  it keeps its last packages here until three more releases have been made.
+- **A new one is out:** once a month retrostation looks for the distributions that
+  its last release has no packages for, and adds them to it, with the same version.
+  retrobox-mangohud makes a new release every two months. To have them before, run
+  the `build` workflow of both by hand (retrostation's, with the version of its
+  last release).
+- **An old one is retired:** they stop building for it, and it keeps its last
+  packages here until three more releases have been made.
 
 On the computer of the user, the suite of `retrobox.sources` is changed together
 with the ones of the system.
+
+## New versions of Retrobox
+
+`./release.sh` publishes a new version of each project that has changed since its
+last release (`./release.sh --minor` for the middle number, and names of
+repositories for those only). It asks before it does anything.

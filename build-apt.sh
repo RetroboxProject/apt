@@ -7,9 +7,9 @@
 #
 # The distributions are not written anywhere: the end of the version of a
 # package tells which one it was built for (0.2-1deb13 -> trixie,
-# 0.2-1ubuntu24.04 -> noble, 0.2-1debforky -> forky), and each one that
-# retrostation is built for gets a suite: the others only have what is left of an
-# old release. A package without that mark goes to all the suites.
+# 0.2-1ubuntu24.04 -> noble), and each one that retrostation is built for gets a
+# suite: the others only have what is left of an old release. A package without
+# that mark goes to all the suites.
 #
 # Prints the container images of the suites, as JSON, for the install test.
 set -euo pipefail
@@ -24,16 +24,14 @@ while IFS= read -r -d '' deb; do
     if [[ "$(dpkg-deb -f "${deb}" Version)" =~ (deb|ubuntu)([0-9.]+|[a-z]+)$ ]]; then
         distro="${BASH_REMATCH[1]/%deb/debian}"
         release="${BASH_REMATCH[2]}"
-        suite="$(awk -F, -v r="${release}" '$1 == r || $1 == r " LTS" || $3 == r { print $3 }' \
+        # testing, which has a name instead of a number, is not built for any more
+        [[ "${release}" != [a-z]* ]] || continue
+        suite="$(awk -F, -v r="${release}" '$1 == r || $1 == r " LTS" { print $3 }' \
             "/usr/share/distro-info/${distro}.csv")"
         [[ -n "${suite}" ]] || { echo "build-apt: ${deb}: unknown release" >&2; exit 1; }
         # Debian 12 has no labwc, so the console session does not install there
         [[ "${suite}" != bookworm ]] || continue
-        if [[ "${deb##*/}" == retrostation_* ]]; then
-            # a name instead of a number: it was testing when it was built
-            [[ "${release}" != "${suite}" ]] || release=testing
-            images["${distro}:${release/#[0-9]*/${suite}}"]=1
-        fi
+        [[ "${deb##*/}" != retrostation_* ]] || images["${distro}:${suite}"]=1
     fi
     install -Dm644 -t "${site}/pool/${suite}" "${deb}"
 done < <(find "${debs}" -name '*.deb' -print0)
