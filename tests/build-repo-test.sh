@@ -45,11 +45,12 @@ check() {
 }
 
 package core 0.1 all
+package front 0.1-1deb12 amd64
 package front 0.1-1deb13 amd64
 package front 0.1-1debforky amd64
 package front 0.1-1ubuntu24.04 amd64
 package hud 0.8-1.20260101.000000~deb13 amd64
-check 'one image per distribution' '["debian:testing","debian:trixie","ubuntu:noble"]' "$(build)"
+check 'one image per distribution, without Debian 12' '["debian:testing","debian:trixie","ubuntu:noble"]' "$(build)"
 check 'its own build for Debian' 0.1-1deb13 "$(candidate trixie front)"
 check 'its own build for testing' 0.1-1debforky "$(candidate forky front)"
 check 'its own build for Ubuntu' 0.1-1ubuntu24.04 "$(candidate noble front)"

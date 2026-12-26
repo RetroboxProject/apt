@@ -26,6 +26,8 @@ while IFS= read -r -d '' deb; do
         suite="$(awk -F, -v r="${release}" '$1 == r || $1 == r " LTS" || $3 == r { print $3 }' \
             "/usr/share/distro-info/${distro}.csv")"
         [[ -n "${suite}" ]] || { echo "build-repo: ${deb}: unknown release" >&2; exit 1; }
+        # Debian 12 has no labwc, so the console session does not install there
+        [[ "${suite}" != bookworm ]] || continue
         # a name instead of a number: it was testing when it was built
         [[ "${release}" == "${suite}" ]] && images["${distro}:testing"]=1 || images["${distro}:${suite}"]=1
     fi

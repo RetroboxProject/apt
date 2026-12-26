@@ -1,8 +1,8 @@
 # Retrobox apt repository
 
 The Retrobox packages, as two signed apt repositories on GitHub Pages: the
-releases, and the pre-releases (the build of every push). For Debian (the two latest stable releases, and testing) and Ubuntu (the
-two latest LTS), on amd64 and arm64.
+releases, and the pre-releases (the build of every push). For Debian (13 and
+later, and testing) and Ubuntu (the two latest LTS), on amd64 and arm64.
 
 ## Use it
 

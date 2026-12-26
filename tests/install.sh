@@ -17,8 +17,6 @@ for site; do
     indexes+=("${site}/dists/${suite}/main/binary-$(dpkg --print-architecture)/Packages")
 done
 apt-get update --error-on=any
-# Debian 12 has no labwc
-missing="$([[ -n "$(apt-cache madison labwc)" ]] || echo retrobox-session-labwc)"
-mapfile -t packages < <(awk '/^Package:/ { print $2 }' "${indexes[@]}" | sort -u | grep -vxF "${missing}")
+mapfile -t packages < <(awk '/^Package:/ { print $2 }' "${indexes[@]}" | sort -u)
 apt-get install --yes --no-install-recommends "${packages[@]}"
 dpkg-query --show "${packages[@]}"
