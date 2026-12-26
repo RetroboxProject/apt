@@ -60,9 +60,11 @@ for pool in pool/*/; do
         -o APT::FTPArchive::Release::Architectures="amd64 arm64" \
         -o APT::FTPArchive::Release::Components=main \
         -o APT::FTPArchive::Release::Acquire-By-Hash=yes \
+        -o APT::FTPArchive::Release::SHA512=false \
         release "${dist}")"
     gpg --batch --yes --local-user "${fingerprint}" --clearsign --output "${dist}/InRelease" <<< "${release}"
-    # by-hash: a cache with an old index and a new InRelease cannot mix them
+    # by-hash: a cache with an old index and a new InRelease cannot mix them.
+    # apt asks for the strongest hash of InRelease, which is this one
     for file in "${dist}"/main/binary-*/Packages*; do
         install -Dm644 "${file}" "$(dirname "${file}")/by-hash/SHA256/$(sha256sum "${file}" | cut -d' ' -f1)"
     done
