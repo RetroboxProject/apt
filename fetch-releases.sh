@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
-# Downloads the .deb packages of the last releases of repositories.list.
+# Downloads the .deb packages of the repositories of repositories.list.
 #
-#   fetch-releases.sh DEST_DIR
+#   fetch-releases.sh releases DEST_DIR      their last three releases
+#   fetch-releases.sh prereleases DEST_DIR   their last pre-release, if they have one
 #
-# Pre-releases (the continuous builds) are left out. The last KEEP releases of
-# each repository are taken, not only the newest: a distribution that a release
-# no longer builds for keeps its last packages for a while.
+# Three releases, not only the newest: a distribution that a release no longer
+# builds for keeps its last packages for a while.
 # The gh CLI does the downloads (GH_TOKEN).
 set -euo pipefail
 
-KEEP=3
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-dest="${1:?usage: fetch-releases.sh DEST_DIR}"
+kind="${1:-}"
+dest="${2:?usage: fetch-releases.sh releases|prereleases DEST_DIR}"
+case "${kind}" in
+    releases) wanted='map(select(.isPrerelease | not))[:3]' ;;
+    prereleases) wanted='map(select(.isPrerelease))[:1]' ;;
+    *) echo "fetch-releases: unknown kind: ${kind}" >&2; exit 2 ;;
+esac
 
 while read -r repo; do
-    tags="$(gh release list --repo "${repo}" --exclude-pre-releases --exclude-drafts \
-        --limit "${KEEP}" --json tagName --jq '.[].tagName')"
-    [[ -n "${tags}" ]] || { echo "fetch-releases: ${repo} has no releases" >&2; exit 1; }
+    tags="$(gh release list --repo "${repo}" --exclude-drafts --limit 100 \
+        --json tagName,isPrerelease --jq "${wanted}[].tagName")"
     for tag in ${tags}; do
         dir="${dest}/${repo#*/}/${tag}"
         # amd64v3 stays out: to apt it is the same package as the amd64 one

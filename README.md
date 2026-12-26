@@ -1,17 +1,17 @@
 # Retrobox apt repository
 
-The releases of the Retrobox packages, as a signed apt repository on GitHub
-Pages. For Debian (the two latest stable releases, and testing) and Ubuntu (the
+The Retrobox packages, as two signed apt repositories on GitHub Pages: the
+releases, and the pre-releases (the build of every push). For Debian (the two latest stable releases, and testing) and Ubuntu (the
 two latest LTS), on amd64 and arm64.
 
 ## Use it
 
 ```bash
-sudo curl -fsSLo /etc/apt/keyrings/retrobox.asc https://retroboxproject.github.io/apt/retrobox.asc
+sudo curl -fsSLo /etc/apt/keyrings/retrobox.asc https://retroboxproject.github.io/apt/releases/retrobox.asc
 . /etc/os-release
 sudo tee /etc/apt/sources.list.d/retrobox.sources << EOF
 Types: deb
-URIs: https://retroboxproject.github.io/apt
+URIs: https://retroboxproject.github.io/apt/releases
 Suites: ${UBUNTU_CODENAME:-${VERSION_CODENAME}}
 Components: main
 Signed-By: /etc/apt/keyrings/retrobox.asc
@@ -20,23 +20,37 @@ sudo apt update
 sudo apt install retrostation
 ```
 
+The pre-releases go in a file of their own, next to that one:
+
+```bash
+sed 's|/apt/releases|/apt/prereleases|' /etc/apt/sources.list.d/retrobox.sources |
+    sudo tee /etc/apt/sources.list.d/retrobox-prereleases.sources
+sudo apt update
+sudo apt upgrade
+```
+
+Delete it to go back: what is installed stays until the next release, which is
+newer than all the pre-releases before it.
+
 ## How it works
 
-`.github/workflows/publish.yml` makes the whole repository again on every run:
-by hand, once a day, and on every push here.
+`.github/workflows/publish.yml` makes both repositories again on every run: by
+hand, once a day, and on every push here.
 
-1. `fetch-releases.sh` downloads the last three releases of each repository of
-   `repositories.list`. Pre-releases are left out.
+1. `fetch-releases.sh` downloads the last three releases, and the last
+   pre-release, of each repository of `repositories.list`.
 2. `build-repo.sh` sorts the packages into suites, makes the indexes and signs them.
-3. `tests/install.sh` installs everything in a clean container of each distribution.
-4. Only when all of them install, it is deployed. Otherwise what was published stays.
+3. `tests/install.sh` installs all the releases in a clean container of each
+   distribution, and then updates them to the pre-releases.
+4. Only when the releases install in all of them, both are deployed. Otherwise
+   what was published stays. A pre-release that does not install only warns.
 
 ## New versions of Debian and Ubuntu
 
 No distribution is written in this repository. The end of the version of a
 package says which one it was built for (`0.3-1deb13`, `0.3-1ubuntu24.04`), and
-each one found gets its suite. Packages without it (retrobox-core, the overlay
-and the greeter) go to all the suites.
+each one found gets its suite. Packages without it (all but retrostation and
+retrobox-mangohud) go to all the suites.
 
 So a distribution is added and retired by the release of the packages that are
 built for each one:

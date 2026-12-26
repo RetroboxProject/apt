@@ -1,4 +1,4 @@
-# The repositories whose releases are published, one per line.
+# The repositories whose releases and pre-releases are published, one per line.
 RetroboxProject/retrobox-core
 RetroboxProject/retrobox-overlay
 RetroboxProject/retrobox-mangohud

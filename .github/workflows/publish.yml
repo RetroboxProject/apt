@@ -1,8 +1,9 @@
 name: publish
 
 # Publishes the releases of repositories.list as an apt repository on GitHub
-# Pages. Nothing is kept here: each run makes it again from the releases, and
-# what is published only changes when all of it installs.
+# Pages, and their pre-releases as another one. Nothing is kept here: each run
+# makes them again from GitHub's releases, and what is published only changes
+# when all of the releases install.
 on:
   push:
     branches: [main]
@@ -33,18 +34,21 @@ jobs:
       - name: Tests
         run: tests/build-repo-test.sh
 
-      - name: Download the releases
+      - name: Download the packages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./fetch-releases.sh debs
+        run: |
+          ./fetch-releases.sh releases debs/releases
+          ./fetch-releases.sh prereleases debs/prereleases
 
-      - name: Make the repository
+      - name: Make the repositories
         id: build
         env:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
         run: |
           gpg --batch --import <<< "${APT_SIGNING_KEY}"
-          images="$(./build-repo.sh debs retrobox.asc site)"
+          images="$(./build-repo.sh debs/releases retrobox.asc site/releases)"
+          ./build-repo.sh debs/prereleases retrobox.asc site/prereleases
           echo "images=${images}" | tee -a "${GITHUB_OUTPUT}"
           du -sh site
 
@@ -71,11 +75,16 @@ jobs:
         with:
           name: github-pages
 
-      - name: Install everything
+      - name: Install the releases
         run: |
           mkdir site
           tar -xf artifact.tar -C site
-          tests/install.sh site
+          tests/install.sh site/releases
+
+      # a broken pre-release does not stop the releases
+      - name: Update to the pre-releases
+        continue-on-error: true
+        run: tests/install.sh site/releases site/prereleases
 
   deploy:
     needs: install
