@@ -1,10 +1,11 @@
-# Retrobox apt repository
+# Retrobox package repositories
 
-The Retrobox packages, as two signed apt repositories on GitHub Pages: the
+The Retrobox packages, as signed repositories of apt and dnf on GitHub Pages: the
 releases, and the pre-releases (the build of every push). For Debian (13 and
-later, and testing) and Ubuntu (the two latest LTS), on amd64 and arm64.
+later, and testing), Ubuntu (the two latest LTS) and Fedora (the two latest), on
+amd64 and arm64.
 
-## Use it
+## Debian and Ubuntu
 
 ```bash
 sudo curl -fsSLo /etc/apt/keyrings/retrobox.asc https://retroboxproject.github.io/apt/releases/retrobox.asc
@@ -33,35 +34,47 @@ sudo apt upgrade
 Delete it to go back: what is installed stays until the next release, which is
 newer than all the pre-releases before it.
 
+## Fedora
+
+libvlc is in [RPM Fusion](https://rpmfusion.org/Configuration) (free), which has to be enabled.
+
+```bash
+sudo curl -fsSLo /etc/yum.repos.d/retrobox.repo https://retroboxproject.github.io/apt/retrobox.repo
+sudo dnf install retrostation
+```
+
+The pre-releases are in `retrobox-prereleases.repo`, at the same address.
+
 ## How it works
 
-`.github/workflows/publish.yml` makes both repositories again on every run: by
+`.github/workflows/publish.yml` makes all the repositories again on every run: by
 hand, once a day, and on every push here.
 
 1. `fetch-releases.sh` downloads the last three releases, and the last
    pre-release, of each repository of `repositories.list`.
-2. `build-repo.sh` sorts the packages into suites, makes the indexes and signs them.
+2. `build-apt.sh` and `build-dnf.sh` sort the packages by distribution, make the
+   indexes and sign them.
 3. `tests/install.sh` installs all the releases in a clean container of each
    distribution, and then updates them to the pre-releases.
-4. Only when the releases install in all of them, both are deployed. Otherwise
-   what was published stays. A pre-release that does not install only warns.
+4. Only when the releases install in all of them, everything is deployed.
+   Otherwise what was published stays. A pre-release that does not install only warns.
 
-## New versions of Debian and Ubuntu
+## New versions of the distributions
 
 No distribution is written in this repository. The end of the version of a
-package says which one it was built for (`0.3-1deb13`, `0.3-1ubuntu24.04`), and
-each one found gets its suite. Packages without it (all but retrostation and
-retrobox-mangohud) go to all the suites.
+package says which one it was built for (`0.3-1deb13`, `0.3-1ubuntu24.04`,
+`0.3-1.fc43`), and each one found gets its place. Packages without it (all but
+retrostation and retrobox-mangohud) go to all of them.
 
 So a distribution is added and retired by the release of the packages that are
 built for each one:
 
 - **A new one is out:** publish a new version of retrostation, even with no other
   change, and run the `build` workflow of retrobox-mangohud. Their matrices find
-  the distribution by themselves, and its suite appears here.
+  the distribution by themselves, and it appears here.
 - **Testing becomes stable:** the same. Its suite already exists with the same name.
 - **An old one is retired:** nothing to do. The matrix stops building for it, and
-  its suite keeps the last packages until three more releases have been made.
+  it keeps its last packages here until three more releases have been made.
 
 On the computer of the user, the suite of `retrobox.sources` is changed together
 with the ones of the system.

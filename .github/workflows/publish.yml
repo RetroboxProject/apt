@@ -1,9 +1,9 @@
 name: publish
 
-# Publishes the releases of repositories.list as an apt repository on GitHub
-# Pages, and their pre-releases as another one. Nothing is kept here: each run
-# makes them again from GitHub's releases, and what is published only changes
-# when all of the releases install.
+# Publishes the releases of repositories.list as repositories of apt and
+# dnf on GitHub Pages, and their pre-releases as other ones. Nothing is kept
+# here: each run makes them again from GitHub's releases, and what is published
+# only changes when all of the releases install.
 on:
   push:
     branches: [main]
@@ -29,17 +29,17 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq apt-utils distro-info-data
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq apt-utils distro-info-data createrepo-c rpm
 
       - name: Tests
-        run: tests/build-repo-test.sh
+        run: tests/build-apt-test.sh
 
       - name: Download the packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ./fetch-releases.sh releases debs/releases
-          ./fetch-releases.sh prereleases debs/prereleases
+          ./fetch-releases.sh releases packages/releases
+          ./fetch-releases.sh prereleases packages/prereleases
 
       - name: Make the repositories
         id: build
@@ -47,8 +47,12 @@ jobs:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
         run: |
           gpg --batch --import <<< "${APT_SIGNING_KEY}"
-          images="$(./build-repo.sh debs/releases retrobox.asc site/releases)"
-          ./build-repo.sh debs/prereleases retrobox.asc site/prereleases
+          debs="$(./build-apt.sh packages/releases retrobox.asc site/releases)"
+          rpms="$(./build-dnf.sh packages/releases retrobox.asc site/releases)"
+          ./build-apt.sh packages/prereleases retrobox.asc site/prereleases
+          ./build-dnf.sh packages/prereleases retrobox.asc site/prereleases
+          cp ./*.repo site/
+          images="$(jq -cn --argjson debs "${debs}" --argjson rpms "${rpms}" '$debs + $rpms')"
           echo "images=${images}" | tee -a "${GITHUB_OUTPUT}"
           du -sh site
 
@@ -69,6 +73,10 @@ jobs:
         image: ${{ fromJSON(needs.build.outputs.images) }}
         runner: [ubuntu-latest, ubuntu-24.04-arm]
     steps:
+      # what checkout and the next steps unpack with
+      - name: Tools
+        run: command -v tar > /dev/null || dnf install -y -q tar
+
       - uses: actions/checkout@v7
 
       - uses: actions/download-artifact@v8

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Makes the signed apt repository from a folder of .deb packages.
 #
-#   build-repo.sh DEB_DIR KEY SITE_DIR
+#   build-apt.sh DEB_DIR KEY SITE_DIR
 #
 # KEY is the public key; its secret half has to be in the keyring of gpg.
 #
@@ -13,9 +13,9 @@
 # Prints the container images of the suites, as JSON, for the install test.
 set -euo pipefail
 
-debs="${1:?usage: build-repo.sh DEB_DIR KEY SITE_DIR}"
-key="${2:?usage: build-repo.sh DEB_DIR KEY SITE_DIR}"
-site="${3:?usage: build-repo.sh DEB_DIR KEY SITE_DIR}"
+debs="${1:?usage: build-apt.sh DEB_DIR KEY SITE_DIR}"
+key="${2:?usage: build-apt.sh DEB_DIR KEY SITE_DIR}"
+site="${3:?usage: build-apt.sh DEB_DIR KEY SITE_DIR}"
 
 declare -A images=()
 while IFS= read -r -d '' deb; do
@@ -25,7 +25,7 @@ while IFS= read -r -d '' deb; do
         release="${BASH_REMATCH[2]}"
         suite="$(awk -F, -v r="${release}" '$1 == r || $1 == r " LTS" || $3 == r { print $3 }' \
             "/usr/share/distro-info/${distro}.csv")"
-        [[ -n "${suite}" ]] || { echo "build-repo: ${deb}: unknown release" >&2; exit 1; }
+        [[ -n "${suite}" ]] || { echo "build-apt: ${deb}: unknown release" >&2; exit 1; }
         # Debian 12 has no labwc, so the console session does not install there
         [[ "${suite}" != bookworm ]] || continue
         # a name instead of a number: it was testing when it was built
@@ -33,7 +33,7 @@ while IFS= read -r -d '' deb; do
     fi
     install -Dm644 -t "${site}/pool/${suite}" "${deb}"
 done < <(find "${debs}" -name '*.deb' -print0)
-((${#images[@]} > 0)) || { echo "build-repo: no package says its distribution" >&2; exit 1; }
+((${#images[@]} > 0)) || { echo "build-apt: no package says its distribution" >&2; exit 1; }
 
 install -m644 "${key}" "${site}/retrobox.asc"
 fingerprint="$(gpg --show-keys --with-colons "${key}" | awk -F: '/^fpr/ { print $10; exit }')"

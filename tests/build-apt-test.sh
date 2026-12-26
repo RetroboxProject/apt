@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests of build-repo.sh with made-up packages and a throwaway key; apt itself
+# Tests of build-apt.sh with made-up packages and a throwaway key; apt itself
 # reads the result, without touching the system.
 set -euo pipefail
 
@@ -22,7 +22,7 @@ package() {
 
 build() {
     rm -rf "${work}/site"
-    "${here}/build-repo.sh" "${work}/debs" "${work}/key.asc" "${work}/site"
+    "${here}/build-apt.sh" "${work}/debs" "${work}/key.asc" "${work}/site"
 }
 
 # candidate SUITE PACKAGE -> the version that apt would install ("(none)" if it has none)

@@ -1,0 +1,8 @@
+[retrobox-prereleases]
+name=Retrobox (pre-releases)
+baseurl=https://retroboxproject.github.io/apt/prereleases/fedora/$releasever
+gpgkey=https://retroboxproject.github.io/apt/prereleases/retrobox.asc
+# the packages are checked with the index, which is what is signed
+repo_gpgcheck=1
+gpgcheck=0
+metadata_expire=6h
