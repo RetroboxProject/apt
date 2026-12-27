@@ -23,7 +23,7 @@ set -euo pipefail
 SRC="${RETROBOX_SRC:-/var/penguin/proyectos/retrobox}"
 
 ORG=RetroboxProject
-PROJECTS=(retrobox-core retrobox-overlay retrostation retrobox-console-settings)
+PROJECTS=(retrobox-core retrobox-overlay retrostation retrobox-console-settings retrobox-greeter)
 # MangoHud's versions are its own, and its workflow only publishes when something has changed
 MANGOHUD=retrobox-mangohud
 
@@ -123,7 +123,7 @@ build() {
             rm -rf "${work}"
             return
             ;;
-        retrobox-console-settings)
+        retrobox-console-settings | retrobox-greeter)
             [[ "${kind}" == deb ]] || { log "${repo} only has .deb packages"; return; }
             ;;
     esac
@@ -132,6 +132,10 @@ build() {
         retrobox-core) packaging/"${kind}"/build-"${kind}".sh --version "${version}" --outdir "${out}" ;;
         retrobox-overlay) scripts/package.sh --version "${version}" --outdir "${out}" "${kind}" ;;
         retrobox-console-settings) packaging/build-deb.sh "${version}" "${out}" ;;
+        retrobox-greeter)
+            cargo build --release --locked
+            packaging/deb/build-deb.sh --version "${version}" --out "${out}"
+            ;;
         retrostation)
             sudo packaging/install-build-deps.sh
             PKG_VERSION="${version}" packaging/build.sh

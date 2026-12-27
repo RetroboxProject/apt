@@ -5,3 +5,5 @@ RetroboxProject/retrobox-mangohud
 RetroboxProject/retrobox-greeter
 RetroboxProject/retrobox-console-settings
 RetroboxProject/retrostation
+# the packages of the Nintendo Switch (nxd-*)
+manu-romero-411/nx-debian

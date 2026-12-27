@@ -3,7 +3,9 @@
 The Retrobox packages, as signed repositories of apt and dnf on GitHub Pages: the
 releases, and the pre-releases (the build of every push). For Debian (13 and
 later), Ubuntu (the two latest LTS) and Fedora (the two latest), on
-amd64 and arm64.
+amd64 and arm64. They have the packages of
+[nx-debian](https://github.com/manu-romero-411/nx-debian) (`nxd-*`) too, which are only
+for a Nintendo Switch.
 
 `curl -fsSL https://retroboxproject.github.io/install.sh | bash` adds them and installs
 Retrobox. By hand:
@@ -58,7 +60,7 @@ hand, once a day, and on every push here.
 2. `build-apt.sh` and `build-dnf.sh` sort the packages by distribution, make the
    indexes and sign them.
 3. `tests/install.sh` installs all the releases in a clean container of each
-   distribution, and then updates them to the pre-releases.
+   distribution (but nx-debian's), and then updates them to the pre-releases.
 4. Only when the releases install in all of them, everything is deployed.
    Otherwise what was published stays. A pre-release that does not install only warns.
 5. Then `install.sh` of retrobox-core is tried with what has been published.
