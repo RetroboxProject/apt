@@ -1,14 +1,16 @@
-# Retrobox package repositories
+# Retrobox's package repositories
 
-The Retrobox packages, as signed repositories of apt and dnf on GitHub Pages: the
-releases, and the pre-releases (the build of every push). For Debian (13 and
-later), Ubuntu (the two latest LTS) and Fedora (the two latest), on
-amd64 and arm64. They have the packages of
-[nx-debian](https://github.com/manu-romero-411/nx-debian) (`nxd-*`) too, which are only
-for a Nintendo Switch.
+The packages of [Retrobox](https://github.com/RetroboxProject/retrobox-core) for apt and dnf, so that they are installed and
+updated as the rest of the system. They are published in GitHub Pages, and signed. For Debian 13 or later, the two latest Ubuntu
+LTS and the two latest Fedora, for PC and ARM (64 bits).
 
-`curl -fsSL https://retroboxproject.github.io/install.sh | bash` adds them and installs
-Retrobox. By hand:
+Retrobox's installer adds them by itself:
+
+```bash
+curl -fsSL https://retroboxproject.github.io/install.sh | bash
+```
+
+By hand:
 
 ## Debian and Ubuntu
 
@@ -27,7 +29,8 @@ sudo apt update
 sudo apt install retrostation
 ```
 
-The pre-releases go in a file of their own, next to that one:
+The versions in development (**pre-releases**, the build of every change) are in another repository, which goes in a file of its
+own:
 
 ```bash
 sed 's|/apt/releases|/apt/prereleases|' /etc/apt/sources.list.d/retrobox.sources |
@@ -41,7 +44,7 @@ newer than all the pre-releases before it.
 
 ## Fedora
 
-libvlc is in [RPM Fusion](https://rpmfusion.org/Configuration) (free), which has to be enabled.
+Enable first [RPM Fusion](https://rpmfusion.org/Configuration) (free), which has the library of VLC that Retrobox uses.
 
 ```bash
 sudo curl -fsSLo /etc/yum.repos.d/retrobox.repo https://retroboxproject.github.io/apt/retrobox.repo
@@ -50,53 +53,10 @@ sudo dnf install retrostation
 
 The pre-releases are in `retrobox-prereleases.repo`, at the same address.
 
-## How it works
+## What is in them
 
-`.github/workflows/publish.yml` makes all the repositories again on every run: by
-hand, once a day, and on every push here.
+The packages of `retrobox-core`, `retrostation`, `retrobox-overlay`, `retrobox-mangohud`, `retrobox-console-settings` and
+`retrobox-greeter`, with their last three releases. And the ones of [nx-debian](https://github.com/manu-romero-411/nx-debian)
+(`nxd-*`), which are only for a Nintendo Switch.
 
-1. `fetch-releases.sh` downloads the last three releases, and the last
-   pre-release, of each repository of `repositories.list`.
-2. `build-apt.sh` and `build-dnf.sh` sort the packages by distribution, make the
-   indexes and sign them.
-3. `tests/install.sh` installs all the releases in a clean container of each
-   distribution (but nx-debian's), and then updates them to the pre-releases.
-4. Only when the releases install in all of them, everything is deployed.
-   Otherwise what was published stays. A pre-release that does not install only warns.
-5. Then `install.sh` of retrobox-core is tried with what has been published.
-
-## New versions of the distributions
-
-No distribution is written in this repository. The end of the version of a
-package says which one it was built for (`0.3-1deb13`, `0.3-1ubuntu24.04`,
-`0.3-1.fc45`), and each one that retrostation is built for gets its place.
-Packages without it (all but retrostation and retrobox-mangohud) go to all of them.
-
-So nothing has to be done when one comes out or is retired:
-
-- **A new one is out:** once a month retrostation looks for the distributions that
-  its last release has no packages for, and adds them to it, with the same version.
-  retrobox-mangohud makes a new release every two months. To have them before, run
-  the `build` workflow of both by hand (retrostation's, with the version of its
-  last release).
-- **An old one is retired:** they stop building for it, and it keeps its last
-  packages here until three more releases have been made.
-
-On the computer of the user, the suite of `retrobox.sources` is changed together
-with the ones of the system.
-
-## New versions of Retrobox
-
-`release.sh` makes the releases of all of the projects at once, waits for them and
-publishes these repositories. It shows the versions and asks before it does anything.
-
-| | |
-|---|---|
-| `./release.sh minor` | the next x.Y of every project |
-| `./release.sh major` | the next stable one, X.0 |
-| `./release.sh refresh` | the same versions, for the distributions that came out after them |
-| `./release.sh publish` | only these repositories, now |
-| `./release.sh local [PROJECT...]` | the packages of the checkouts, for this computer |
-
-The checkouts are in the folder that the top of the script says, with the names of
-their repositories.
+[How the repositories are made](docs/maintaining.md), and how Retrobox is released.
